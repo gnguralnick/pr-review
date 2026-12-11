@@ -10,17 +10,19 @@ Or paste this into a workspace's chat:
 
     /install-app https://github.com/gnguralnick/pr-review
 
+![A pull request open in PR Review: the changed-file tree on the left, and a side-by-side diff of the whole file with a resolved review thread shown inline](docs/images/diff-view-demo.png)
+
 ## Why you would want it
 
 GitHub's review page shows the changed lines and a few around them, so for anything non-trivial you end up opening the repository in another tab to see what a function does or who calls it. PR Review fetches the whole repository at the PR's head commit, so the context is one click away and the review stays in one place.
-
-![The PR dashboard: open pull requests with CI, review and draft status, cross-repo pairs and stacks drawn as their own blocks](docs/images/pr-list.png)
 
 ## How to use it
 
 Open **PR Review** from your desktop. It has two screens.
 
 **The dashboard** lists your open pull requests and the ones waiting on your review, split by what each is waiting on: *Waiting on your review*, *To review*, *To test*, *Ready to send*, *In review*, *Reviewer replied* and *Agent working on it*. Each row shows its CI verdict, review state, merge conflicts and size. PRs that merge into each other are drawn as a stack, and the same branch open in two repositories is shown as one change. Mark a PR **code reviewed** or **tested** (right-click a row) to move it along; a mark counts only for the commit it was made at, so new commits send it back to *To review*. Add any other PR by its URL with **Add PR**.
+
+![The PR dashboard: open pull requests with CI, review and draft status, cross-repo pairs and stacks drawn as their own blocks](docs/images/pr-list.png)
 
 **A pull request** opens as a full-file, side-by-side diff in the same editor as VS Code:
 
@@ -30,6 +32,10 @@ Open **PR Review** from your desktop. It has two screens.
 - after new commits land, diff against the commit you last looked at or marked, and read only what changed;
 - right-click a line and ask an agent a question about it ("what calls this?", "is this safe?"); it reads the code and answers at that line;
 - comment, submit a review (comment, approve, request changes), resolve or reopen review threads, edit the title and description, switch between draft and ready, and merge or close, each behind a confirmation.
+
+![Hovering a call in the diff shows the function's signature, where it is defined and its documentation, even when it lives in another file](docs/images/code-intelligence-demo.png)
+
+![A review thread on the Conversation tab: the lines it is about, the comments, and a button to resolve or reopen it](docs/images/thread-resolution-demo.png)
 
 **Enable rich types** in a PR's header has an agent install the repository's dependencies once, so hover also resolves library types. The setup is reused until the dependencies change.
 

@@ -7,7 +7,7 @@ program = "pr-review"
 # intelligence, an agent pass) that outlives the request and the window; a stop
 # would cut it off.
 stop_when_no_windows = false
-version = "0.1.0"
+version = "0.1.1"
 verified_template = "minds-v0.11.5"
 
 # How update-app boots a throwaway preview of this app: on a free port, over a
