@@ -1,0 +1,90 @@
+name = "pr-review"
+display_name = "PR Review"
+icon = "icon.svg"
+priority = "user"
+program = "pr-review"
+# Preparing a PR for review runs on a background thread (repo checkout, code
+# intelligence, an agent pass) that outlives the request and the window; a stop
+# would cut it off.
+stop_when_no_windows = false
+version = "0.1.0"
+verified_template = "minds-v0.11.5"
+
+# How update-app boots a throwaway preview of this app: on a free port, over a
+# scratch copy of its data (see .agents/skills/update-app/scripts/preview_app.py).
+# The data copy is the whole store (about 2 GB, mostly cached repo checkouts);
+# preview_app.py refuses it when the disk can't spare the room.
+[preview]
+env = {PR_REVIEW_PORT = "{port:main}", PR_REVIEW_DATA_DIR = "{copy:data}"}
+copies = {data = "data/.apps/pr-review"}
+
+[[permissions]]
+scope = "github-graphql-api"
+permission = "any"
+note = "Loads the list of your open pull requests and the ones awaiting your review, resolves review threads, and switches a PR between draft and ready"
+
+[[permissions]]
+scope = "github-rest-api"
+permission = "github-read-repos"
+note = "Reads a PR's repository at its head commit, its check runs and commit statuses"
+
+[[permissions]]
+scope = "github-rest-api"
+permission = "github-read-pulls"
+note = "Reads a pull request's details, files, reviews and review comments"
+
+[[permissions]]
+scope = "github-rest-api"
+permission = "github-read-issues"
+note = "Reads a pull request's conversation comments"
+
+[[permissions]]
+scope = "github-rest-api"
+permission = "github-write-pulls"
+note = "Submits your reviews and review comments, edits a PR's title, body or base, and merges or closes it, only when you click to"
+
+[[permissions]]
+scope = "github-rest-api"
+permission = "github-write-issues"
+note = "Posts and deletes your conversation comments on a pull request, only when you click to"
+
+[[permissions]]
+scope = "github-git"
+permission = "github-git-read"
+note = "Fetches each reviewed repository into a local copy so every file at the PR's head commit can be shown"
+
+[[permissions]]
+scope = "slack-api"
+permission = "slack-search"
+note = "Optional: finds your posts linking a PR in the review channel set in the app's settings, to badge PRs already sent for review"
+
+[[permissions]]
+scope = "slack-api"
+permission = "slack-conversations-read"
+note = "Optional: looks up that review channel's current name when it has been renamed"
+
+[llm]
+method = "keyless"
+note = "Runs Claude Code (claude -p) inside a PR's checkout to set up rich type information for code intelligence and to answer questions you ask about a PR"
+
+[environment]
+apt = ["git", "ripgrep"]
+
+[[dependencies]]
+name = "chat"
+
+[[adaptation]]
+summary = "The Slack \"sent for review\" badges and the In review section read the posts in one Slack channel, which is off until a channel is set"
+resolution = "Ask which Slack channel the user posts PRs in for review; write {\"slack_channel\": \"<name>\", \"slack_channel_id\": \"<id, optional>\"} to settings.json in the app's data directory and restart the app. Leave it unset to keep the Slack signal off"
+
+[[adaptation]]
+summary = "The informal-LGTM badge counts a comment containing \"lgtm\" from one GitHub user as a review; it is off until that user is set"
+resolution = "Ask whether a teammate approves PRs by commenting \"lgtm\" instead of a GitHub approval; if so, add \"lgtm_reviewer\": \"<their GitHub login>\" to settings.json in the app's data directory and restart the app"
+
+[[adaptation]]
+summary = "The Paseo features (seeing which PRs an agent is working on, starting an agent to fix merge conflicts or address comments) need the paseo-relay library, which installs with the app from github.com/gnguralnick/paseo-relay (v0.1.0) and runs its relay client with node and npm, a Paseo daemon on the user's laptop paired through the paseo-relay secret file (PASEO_PAIRING_LINK), and assume an mngr project in Paseo and a /rebase-merge skill for the agent"
+resolution = "Ask whether the user runs Paseo on their laptop; if so, have them pair it and store the pairing link as PASEO_PAIRING_LINK in the paseo-relay secret file, and check their Paseo project and agent skills match what the conflict-fix prompts expect (the project new workspaces are made in is the repository PASEO_RELAY_TRACKED_REPO names). Make sure node and npm are on the PATH (the base image has them). Without a pairing the rest of the app works and the Paseo controls stay idle"
+
+# Screenshots of the author's own pull requests: kept here, never published.
+[publish]
+exclude = ["docs/images/diff-view.png", "docs/images/code-intelligence.png", "docs/images/thread-resolution.png"]

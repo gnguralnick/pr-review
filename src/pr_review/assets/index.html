@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pull Requests</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="app.css" />
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand" id="homeLink">
+      <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <h1>Pull Requests</h1>
+      <span class="sub" id="brandctx">all open work</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="viewer" id="viewer"></div>
+    <button class="btn" id="addPrBtn"><span class="ri">&#x2b;</span> Add PR</button>
+    <!-- Drawn rather than typeset, for the same reason as the grouping caret in
+         app.css: U+21BB is missing from plenty of font stacks and falls back to
+         a notdef box. ``currentColor`` keeps it following the button's text. -->
+    <button class="btn" id="refreshBtn"><span class="ri" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M13.5 8a5.5 5.5 0 1 1-1.61-3.89" /><path d="M13.5 2.5V6H10" /></svg></span> Refresh</button>
+  </div>
+</header>
+
+<!-- ============ LIST VIEW ============ -->
+<!-- The first phase of the load happens before app.js has anything to render,
+     so the strip is in the markup already -- the page never sits blank. It is
+     replaced by the real one (same id) when the toolbar renders. ``data-stage``
+     names the stage this markup is already showing, so app.js patches it rather
+     than rebuilding it and restarting the sweep the user is already watching;
+     if the label ever drifts it just rebuilds, as it does for any new stage. -->
+<main class="wrap" id="list">
+  <div class="loadbar" id="loadbar" role="status" aria-live="polite"
+       data-stage="Fetching your pull requests from GitHub">
+    <span class="spin" aria-hidden="true"></span>
+    <span class="loadlabel">Fetching your pull requests from GitHub</span>
+    <span class="loadcount hidden" aria-hidden="true"></span>
+    <span class="loadtrack"><span class="loadfill sweep"></span></span>
+  </div>
+  <div class="skeleton" aria-hidden="true">
+    <div class="skrow"></div><div class="skrow"></div><div class="skrow"></div><div class="skrow"></div>
+  </div>
+</main>
+
+<!-- ============ DETAIL VIEW ============ -->
+<div id="detail" class="hidden"></div>
+
+<!-- Markdown libraries load before Monaco's AMD loader: once `define` exists they
+     register as AMD modules instead of the window.marked / window.DOMPurify globals. -->
+<script src="vendor/marked.min.js"></script>
+<script src="vendor/purify.min.js"></script>
+<!-- Monaco: AMD loader from CDN. Worker is loaded cross-origin via a blob shim. -->
+<script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
+<script>
+  window.__MONACO_BASE = "https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs";
+  require.config({ paths: { vs: window.__MONACO_BASE } });
+  self.MonacoEnvironment = {
+    getWorkerUrl: function () {
+      const shim =
+        "self.MonacoEnvironment={baseUrl:'" + window.__MONACO_BASE + "/'};" +
+        "importScripts('" + window.__MONACO_BASE + "/base/worker/workerMain.js');";
+      return URL.createObjectURL(new Blob([shim], { type: "text/javascript" }));
+    },
+  };
+</script>
+<script src="app.js"></script>
+<script type="module">
+  import { connectToShell } from "/_static/app_contract.js";
+  import { installElementContextMenu } from "/_static/context_menu.js";
+  let handshake = null;
+  const connection = connectToShell({
+    onHandshake: received => {
+      handshake = received;
+      connection.location(location.pathname + location.search, document.title);
+    },
+  });
+  installElementContextMenu({
+    connection,
+    handshake: () => handshake,
+    extraRows: target => window.prReviewContextRows(target),
+    open: (rows, point) => window.renderPrReviewContextMenu(rows, point),
+  });
+</script>
+</body>
+</html>

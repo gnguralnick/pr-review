@@ -1,0 +1,45 @@
+[project]
+name = "pr-review"
+version = "0.1.0"
+description = "A cleaner interface for reviewing your GitHub pull requests"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "flask>=3.0",
+    "flask-sock>=0.7",
+    "werkzeug>=3.0",
+    "jedi>=0.19",
+    "tree-sitter>=0.23",
+    "tree-sitter-language-pack>=0.7",
+    # clangd for compiler-accurate C/C++ hover and go-to-definition in prepared repos
+    "clangd>=20",
+    "loguru>=0.7",
+    # live Paseo state over the relay; published at github.com/gnguralnick/paseo-relay
+    "paseo-relay",
+    "app-manifest",
+]
+
+[project.scripts]
+pr-review = "pr_review.runner:main"
+
+[build-system]
+requires = ["uv_build>=0.10,<1"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "imbue-common[testing]",
+    "playwright==1.58.0",
+    # Used by test_no_type_errors in the ratchets, pinned to the version the shell and chat use.
+    "ty==0.0.85",
+]
+
+# Makes this directory ty's project; without a [tool.ty] table ty keeps searching upward.
+[tool.ty]
+
+[tool.uv.sources]
+app-manifest = { path = "../../libs/app_manifest", editable = true }
+paseo-relay = { git = "https://github.com/gnguralnick/paseo-relay", tag = "v0.1.0" }
+
+[tool.pytest.ini_options]
+testpaths = ["."]
